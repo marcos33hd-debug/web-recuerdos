@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti, mi amor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Lora&family=Kalam&display=swap" rel="stylesheet">
+    <style>
+        /* --- Estilos Generales y Fondo --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow-x: hidden; 
+        }
+
+        body {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #e1bee7 100%);
+            font-family: 'Lora', serif;
+            color: #4a148c;
+        }
+
+        /* --- ESTILOS DE LA PORTADA --- */
+        .cover-section {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .cover-container {
+            z-index: 10;
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        .main-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 5em;
+            color: #fff;
+            text-shadow: 2px 2px 8px rgba(155, 89, 182, 0.3);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .personal-phrase {
+            font-size: 1.5em;
+            margin-top: 20px;
+            color: #fff;
+            opacity: 0;
+            animation: fadeInUp 2s ease-in-out 0.5s forwards;
+        }
+
+        .open-box-btn {
+            margin-top: 40px;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-family: 'Lora', serif;
+            color: #4a148c;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .open-box-btn:hover {
+            background-color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* --- ESTILOS DE LA LÍNEA DE TIEMPO --- */
+        #timeline {
+            padding: 80px 0;
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        #timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            width: 45%;
+            padding: 20px;
+            position: relative;
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s ease-in-out;
+        }
+
+        .timeline-item.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-item.left {
+            left: 0;
+            text-align: right;
+        }
+
+        .timeline-item.right {
+            left: 55%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border: 4px solid #e1bee7;
+            border-radius: 50%;
+            top: 30px;
+            z-index: 1;
+        }
+
+        .timeline-item.left::after {
+            right: -60px;
+        }
+
+        .timeline-item.right::after {
+            left: -60px;
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .timeline-content h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5em;
+            color: #e17055;
+            margin: 0 0 5px 0;
+        }
+
+        .timeline-content .date {
+            font-size: 1em;
+            color: #9c27b0;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .timeline-content img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .timeline-content p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #5d4037;
+        }
+
+        /* --- ESTILOS DEL LIGHTBOX (GALERÍA DE FOTOS) --- */
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            animation: fadeIn 0.5s;
+        }
+
+        .lightbox-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.5);
+        }
+
+        .close-lightbox {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #f1f1f1;
+            font-size: 50px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .close-lightbox:hover {
+            color: #bbb;
+        }
+
+        /* --- ESTILOS DEL SOBTE DIGITAL (SECCIÓN DE TRANSICIÓN) --- */
+        #letter-trigger {
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        #letter-trigger h2 {
+            font-family: 'Lora', serif;
+            font-size: 2.5em;
+            color: #4a148c;
+            margin-bottom: 40px;
+        }
+
+        .envelope {
+            display: inline-block;
+            padding: 20px 40px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope p {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2em;
+            color: #e17055;
+            margin: 0;
+            animation: pulse 2s infinite;
+        }
+
+        /* --- ESTILOS DE LA SECCIÓN FINAL DE LA CARTA (CON LÍNEAS) --- */
+        #the-letter {
+            height: 100vh;
+            background-color: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .letter-paper {
+            background-color: #fdfaf4;
+            max-width: 800px;
+            width: 100%;
+            height: 80vh;
+            padding: 60px 50px;
+            border-radius: 5px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            font-family: 'Kalam', cursive;
+            font-size: 1.3em;
+            color: #333;
+            overflow-y: auto;
+            background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 30px, #d2c8b4 30px, #d2c8b4 31px);
+            line-height: 31px;
+            white-space: pre-wrap;
+        }
+
+        .letter-paper h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5em;
+            color: #e17055;
+            margin-top: 0;
+            line-height: 1.2;
+        }
+
+        .letter-paper .signature {
+            text-align: right;
+            margin-top: 40px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2em;
+            color: #e17055;
+            line-height: 1.2;
+        }
+
+        .typed-cursor {
+            color: #e17055;
+            animation: blink 1s infinite;
+        }
+
+        .final-heart {
+            display: inline-block;
+            color: #e17055;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* --- ESTILOS DEL REPRODUCTOR DE MÚSICA --- */
+        .music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .music-player:hover {
+            background: #fff;
+            transform: scale(1.1);
+        }
+        .music-player i {
+            font-size: 24px;
+            color: #e17055;
+        }
+
+        /* --- ESTILOS DEL HUEVO DE PASCUA --- */
+        .easter-egg-trigger {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.2);
+            cursor: default;
+            user-select: none;
+        }
+
+        .easter-egg-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 2000;
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2em;
+            color: #e17055;
+        }
+
+        /* --- Contenedor para los Efectos Visuales --- */
+        .effects-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255, 182, 193, 0.7);
+            font-size: 20px;
+            animation: floatUp 6s infinite ease-in;
+        }
+
+        .shooting-line {
+            position: absolute;
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+            animation: shoot 3s linear infinite;
+        }
+
+        /* --- Animaciones --- */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes floatUp { 0% { opacity: 0; transform: translateY(100vh) scale(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100vh) scale(1.2); } }
+        @keyframes shoot { 0% { transform: translateX(-100px) translateY(100vh) rotate(45deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(calc(100vw + 100px)) translateY(-100vh) rotate(45deg); opacity: 0; } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+        /* --- Diseño Responsivo para Móviles --- */
+        @media (max-width: 768px) {
+            .main-title { font-size: 3.5em; }
+            .personal-phrase { font-size: 1.2em; }
+            .timeline-item { width: 90%; left: 5%; text-align: left; }
+            .timeline-item::after { left: -15px; right: auto; }
+            .timeline-content img { cursor: default; }
+            .lightbox-content { max-width: 95%; }
+        }
+    </style>
+    <!-- Añadimos Font Awesome para los iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+
+    <!-- SECCIÓN 1: PORTADA -->
+    <section class="cover-section">
+        <div class="effects-container" id="effects"></div>
+        <div class="cover-container">
+            <h1 class="main-title">Para mi Amor, Ángela</h1>
+            <p class="personal-phrase">
+                Eres el amor de mi vida, mi amor.<br>
+                Te amo con todo mi corazón, bebé.
+            </p>
+            <button class="open-box-btn">Abrir la Caja de Recuerdos</button>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: LÍNEA DE TIEMPO -->
+    <section id="timeline">
+        <!-- Recuerdo 1 (Izquierda) -->
+        <div class="timeline-item left">
+            <div class="timeline-content">
+                <h3>Primera cita DEFINITIVA 🎣</h3>
+                <span class="date">22 de Septiembre de 2024</span>
+                <img src="https://i.postimg.cc/vHTy50Zq/dc23aa96-1d1f-475b-bcf5-67498535f26f.jpg" alt="Primera cita definitiva pescando">
+                <p>Me encantó el primer día que fuimos a pescar después de tanto tiempo mi amor, cuando te di las rosas, te pedí salir, TODO, eres el amor eterno de mi alma bebé te amo con todo mi corazón mi niña.</p>
+            </div>
+        </div>
+
+        <!-- Recuerdo 2 (Derecha) -->
+        <div class="timeline-item right">
+            <div class="timeline-content">
+                <h3>Un día en el mirador</h3>
+                <span class="date">24 de Abril de 2024</span>
+                <img src="https://i.postimg.cc/hGTcfhtL/daf19ca5-e151-4d21-bbc6-7d05f2d9e15a.jpg" alt="Un día en el mirador">
+                <p>No sé por qué me encantó ese día mi amor, tenemos que volver a hacerlo, hablando, tranquilos, mirando el atardecer, me gustó mucho bebé.</p>
+            </div>
+        </div>
+
+        <!-- Recuerdo 3 (Izquierda) -->
+        <div class="timeline-item left">
+            <div class="timeline-content">
+                <h3>Nuestro primer viaje juntos</h3>
+                <span class="date">10 - 20 de Julio de 2025</span>
+                <img src="https://i.postimg.cc/B6j5TWRC/419b4701-30a4-40fc-ab94-faf6a82f514f.jpg" alt="Nuestro primer viaje juntos">
+                <p>Ese viaje fue el primero de muchos, mi niña, algo inolvidable. La primera vez que salí de España y junto al amor de mi vida. Me lo pasé increíble durante esos 10 pedazos de días. Parece que fue ayer cuando entramos a ese pedazo de hotel... ¿volvemos? ¡QUE NOS ABRIAN LA PUERTA DEL ASCENSOR TIOOOOOOOOO! Me moló mucho cuando pedíamos vinos y, como somos buenos, se los regalábamos a los del hotel. O cuando cogimos las motos de agua... ¡qué cojones! Pegabas botes intentando adelantarme, jiji noob. Estando allí contigo me sentía INTOCABLE. Portugal, TODO FALSO PQ ES TODO TUYO PERO PODEEEEEER... era todo increíble, mi amor. Te amo.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: EL SOBTE DIGITAL -->
+    <section id="letter-trigger">
+        <h2>Y para terminar, solo una última cosa...</h2>
+        <div class="envelope" id="open-letter-btn">
+            <p>Ábrela</p>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 4: LA CARTA FINAL -->
+    <section id="the-letter">
+        <div class="letter-paper">
+            <h2>Mi amor,</h2>
+            <div id="letter-body"></div>
+            <div class="signature">Con todo mi corazoncito, Tu bebé <span class="final-heart" style="display:none;">❤️</span></div>
+        </div>
+    </section>
+
+    <!-- Lightbox para las fotos -->
+    <div id="lightbox" class="lightbox">
+        <span class="close-lightbox">&times;</span>
+        <img class="lightbox-content" id="lightbox-img">
+    </div>
+
+    <!-- Reproductor de Música -->
+    <div class="music-player" id="music-player">
+        <i class="fas fa-music"></i>
+    </div>
+    <audio id="background-music" loop>
+        <source src="https://www.dropbox.com/scl/fi/u9dkqzjn51rw1qic96go7/videoplayback.mp4?rlkey=1jlw5gx11ak9y3elm08ev1dkf&st=ekkgxzsh&dl=1" type="audio/mpeg">
+    </audio>
+
+    <!-- Huevo de Pascua -->
+    <div class="easter-egg-trigger" id="easter-egg-trigger">Made with love by Marcos</div>
+    <div class="easter-egg-message" id="easter-egg-message">
+        Y si no lo sabías, también eres mi videojuego favorito. ❤️
+    </div>
+
+    <script>
+        const effectsContainer = document.getElementById('effects');
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + '%';
+            const size = Math.random() * 15 + 10;
+            heart.style.fontSize = size + 'px';
+            heart.style.animationDuration = Math.random() * 3 + 5 + 's';
+            effectsContainer.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 8000);
+        }
+
+        function createShootingLine() {
+            const line = document.createElement('div');
+            line.className = 'shooting-line';
+            line.style.left = Math.random() * 100 + '%';
+            line.style.bottom = '0px';
+            line.style.animationDelay = Math.random() * 5 + 's';
+            effectsContainer.appendChild(line);
+            setTimeout(() => { line.remove(); }, 3000);
+        }
+
+        setInterval(createHeart, 800);
+        setInterval(createShootingLine, 2000);
+
+        document.querySelector('.open-box-btn').addEventListener('click', function() {
+            document.querySelector('#timeline').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        const timelineItems = document.querySelectorAll('.timeline-item');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        timelineItems.forEach(item => {
+            observer.observe(item);
+        });
+
+        // --- LÓGICA DE LA CARTA FINAL ---
+        document.getElementById('open-letter-btn').addEventListener('click', function() {
+            document.querySelector('#the-letter').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        const letterBody = document.getElementById('letter-body');
+        const letterText = `Mi amor, quiero decirte que eres el amor de mi vida, que te amo un monton y eres la persona mas bonita y pura que conozco en este mundo
+mil gracias por todo mi amor.
+Quiero que te quede claro que eres una persona increible, que vales muchisimo, y que voy ha estar aqui siempre para todo lo que necesites mi amor.
+Te amo con toda mi alma, nunca me imagine encontrar al amor de mi vida de tan joven, me lo estas dando todo, me encanta como somos bebé, todo lo que hemos crecido juntos, aprendido y vivido.
+Y todo lo que nos queda por delante, una de las cosas unicas que tengo claras en mi futuro y en mi vida, es que quiero pasar el resto de mi vida a tu lado, apoyandonos, cuidandonos y amandonos como hasta ahora bebé.
+Te amo con todo mi corazón, y tengo claro que vas ha ser la mejor mamá del mundo y ahora me lo vas a demostrar siendo la mejor mama acogidora del mundo, te amo con todo mi corazon Angela
+Mil gracias por todo mi niña, te amo`;
+
+        let charIndex = 0;
+
+        function typeLetter() {
+            if (charIndex < letterText.length) {
+                letterBody.innerHTML += letterText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeLetter, 10);
+            } else {
+                const cursor = document.querySelector('.typed-cursor');
+                if (cursor) cursor.remove();
+                // Añadir el corazón final al terminar
+                document.querySelector('.final-heart').style.display = 'inline-block';
+            }
+        }
+
+        const letterSection = document.querySelector('#the-letter');
+        const letterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && charIndex === 0) {
+                    letterBody.innerHTML = '<span class="typed-cursor">|</span>';
+                    typeLetter();
+                    letterObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        letterObserver.observe(letterSection);
+
+        // --- LÓGICA DEL LIGHTBOX (GALERÍA DE FOTOS) ---
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const timelineImages = document.querySelectorAll('.timeline-content img');
+
+        timelineImages.forEach(img => {
+            img.addEventListener('click', function() {
+                lightbox.style.display = 'block';
+                lightboxImg.src = this.src;
+            });
+        });
+
+        document.querySelector('.close-lightbox').addEventListener('click', function() {
+            lightbox.style.display = 'none';
+        });
+
+        lightbox.addEventListener('click', function(event) {
+            if (event.target == lightbox) {
+                lightbox.style.display = 'none';
+            }
+        });
+
+        // --- LÓGICA DEL REPRODUCTOR DE MÚSICA ---
+        const musicPlayer = document.getElementById('music-player');
+        const musicIcon = musicPlayer.querySelector('i');
+        const backgroundMusic = document.getElementById('background-music');
+        let isPlaying = false;
+
+        musicPlayer.addEventListener('click', function() {
+            if (isPlaying) {
+                musicIcon.className = 'fas fa-music';
+                backgroundMusic.pause();
+            } else {
+                musicIcon.className = 'fas fa-pause';
+                backgroundMusic.play();
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // --- LÓGICA DEL HUEVO DE PASCUA ---
+        const easterEggTrigger = document.getElementById('easter-egg-trigger');
+        const easterEggMessage = document.getElementById('easter-egg-message');
+        let clickCount = 0;
+
+        easterEggTrigger.addEventListener('click', () => {
+            clickCount++;
+            if (clickCount === 3) {
+                easterEggMessage.style.display = 'block';
+                setTimeout(() => {
+                    easterEggMessage.style.display = 'none';
+                    clickCount = 0;
+                }, 5000); // El mensaje desaparece tras 5 segundos
+            }
+        });
+
+    </script>
+
+</body>
+</html>
